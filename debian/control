@@ -1,0 +1,20 @@
+Source: stressapptest
+Section: utils
+Priority: optional
+Maintainer: valievkarim <valievkarim@gmail.com>
+Build-Depends: debhelper-compat (= 13), autoconf, automake, build-essential, libaio-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/valievkarim/stressapptest
+Rules-Requires-Root: no
+
+Package: stressapptest
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Stressful Application Test (unlimited error logging)
+ Stressful Application Test tries to maximize randomized traffic to memory
+ from processor and I/O, to test existing hardware devices.
+ .
+ This fork removes the per-worker-thread limit on detailed hardware error
+ reporting so every detected memory error is logged with physical/virtual
+ addresses, expected/actual values and pattern names, regardless of total
+ error count.

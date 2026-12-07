@@ -1,0 +1,17 @@
+stressapptest (1.0.11-2+unlimited1) trixie; urgency=medium
+
+  * Log every hardware error in detail, regardless of total error count.
+    Remove per-worker-thread first-30-errors priority gate in
+    WorkerThread::CheckRegion and priority < 5 gate in
+    WorkerThread::ProcessError / ProcessTagError. Overflow errors now
+    logged at priority 0 with pattern/lastcpu populated so newly faulty
+    physical pages are always reported.
+  * Add Debian packaging for trixie amd64.
+
+ -- valievkarim <valievkarim@gmail.com>  Sun, 07 Dec 2026 00:00:00 +0400
+
+stressapptest (1.0.11-2) unstable; urgency=medium
+
+  * Baseline from stressapptest/stressapptest (Debian 1.0.11-2).
+
+ -- valievkarim <valievkarim@gmail.com>  Sun, 07 Dec 2026 00:00:00 +0400

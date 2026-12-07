@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: stressapptest
+Upstream-Contact: https://github.com/stressapptest/stressapptest
+Source: https://github.com/valievkarim/stressapptest
+
+Files: *
+Copyright: 2006-2024, Google Inc.
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0; see COPYING in the source
+ tree for the full text.
+
+Files: debian/*
+Copyright: 2026, valievkarim <valievkarim@gmail.com>
+License: Apache-2.0
