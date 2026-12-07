@@ -619,13 +619,18 @@ void WorkerThread::ProcessError(struct ErrorRecord *error,
   os_->FindDimm(error->paddr, dimm_string, sizeof(dimm_string));
 
   // Report parseable error.
-  if (priority < 5) {
+  // NOTE(stresstest-fix): Log every hardware error in detail, regardless of
+  // total error count. Previously this block was gated by `if (priority < 5)`
+  // combined with a per-worker-thread first-30-errors priority bump, which
+  // suppressed detailed logging after 30 errors per worker thread.
+  {
+    (void)priority;  // Priority is ignored: all errors are logged at level 0.
     // Run miscompare error through diagnoser for logging and reporting.
     os_->error_diagnoser_->AddMiscompareError(dimm_string,
                                               reinterpret_cast<uint64>
                                               (error->vaddr), 1);
 
-    logprintf(priority,
+    logprintf(0,
               "%s: miscompare on CPU %d(<-%d) at %p(0x%llx:%s): "
               "read:0x%016llx, reread:0x%016llx expected:0x%016llx. '%s'%s.\n",
               message,
@@ -852,11 +857,11 @@ int WorkerThread::CheckRegion(void *addr,
 
 
   // Process error queue after all errors have been recorded.
+  // NOTE(stresstest-fix): Log every error in detail. Previously only the
+  // first 30 errors per worker thread used priority 0; the rest used
+  // priority 5 and were suppressed by the `priority < 5` gate in ProcessError.
   for (int err = 0; err < errors; err++) {
-    int priority = 5;
-    if (errorcount_ + err < 30)
-      priority = 0;  // Bump up the priority for the first few errors.
-    ProcessError(&recorded[err], priority, errormessage.c_str());
+    ProcessError(&recorded[err], 0, errormessage.c_str());
   }
 
   if (page_error) {
@@ -884,10 +889,15 @@ int WorkerThread::CheckRegion(void *addr,
         er.actual = actual;
         er.expected = expected;
         er.vaddr = &memblock[i];
+        er.patternname = pattern->name();
+        er.lastcpu = lastcpu;
 
         // Do the error printout. This will take a long time and
         // likely change the machine state.
-        ProcessError(&er, 12, errormessage.c_str());
+        // NOTE(stresstest-fix): Previously priority 12 suppressed detailed
+        // logging for overflow errors. Log every error so newly faulty
+        // physical pages are always reported, even after millions of errors.
+        ProcessError(&er, 0, errormessage.c_str());
         overflowerrors++;
       }
     }
@@ -990,8 +1000,11 @@ void WorkerThread::ProcessTagError(struct ErrorRecord *error,
   os_->FindDimm(error->tagpaddr, tag_dimm_string, sizeof(tag_dimm_string));
 
   // Report parseable error.
-  if (priority < 5) {
-    logprintf(priority,
+  // NOTE(stresstest-fix): Always log tag errors in detail. Previously gated
+  // by `if (priority < 5)`.
+  {
+    (void)priority;  // Priority is ignored: all errors are logged at level 0.
+    logprintf(0,
               "%s: Tag from %p(0x%llx:%s) (%s) "
               "miscompare on CPU %d(0x%s) at %p(0x%llx:%s): "
               "read:0x%016llx, reread:0x%016llx expected:0x%016llx\n",
